@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Keyword Research &amp; SEO Competitor Analysis Tool</title>
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar" id="sidebar" aria-label="Primary navigation">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">SEO</div>
+        <div class="brand-text">
+          <div class="brand-title">Keyword Research &amp; SEO Competitor Analysis Tool</div>
+          <div class="brand-subtitle">Local Analyst Workbench</div>
+        </div>
+      </div>
+
+      <nav class="nav-list" role="tablist" aria-label="SEO Modules">
+        <button class="nav-item active" data-tab="keywords" role="tab" aria-selected="true" type="button">
+          <span class="nav-icon" aria-hidden="true">01</span>
+          <span class="nav-label">Keyword Management</span>
+        </button>
+        <button class="nav-item" data-tab="density" role="tab" aria-selected="false" type="button">
+          <span class="nav-icon" aria-hidden="true">02</span>
+          <span class="nav-label">Keyword Density</span>
+        </button>
+        <button class="nav-item" data-tab="onpage" role="tab" aria-selected="false" type="button">
+          <span class="nav-icon" aria-hidden="true">03</span>
+          <span class="nav-label">On-Page SEO Audit</span>
+        </button>
+        <button class="nav-item" data-tab="competitors" role="tab" aria-selected="false" type="button">
+          <span class="nav-icon" aria-hidden="true">04</span>
+          <span class="nav-label">Competitor Analysis</span>
+        </button>
+        <button class="nav-item" data-tab="report" role="tab" aria-selected="false" type="button">
+          <span class="nav-icon" aria-hidden="true">05</span>
+          <span class="nav-label">SEO Report</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <p class="footer-note">
+          <strong>Safe &amp; Transparent:</strong> Uses Cheerio (non-executing HTML parser). No Google scraping or fabricated rankings.
+        </p>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <div class="main-area">
+      <header class="topbar">
+        <button class="mobile-menu-btn" id="mobileMenuBtn" type="button" aria-label="Toggle menu">Menu</button>
+        <div class="topbar-heading">
+          <h1 id="pageTitle">Keyword Management</h1>
+          <p id="pageSubtitle">Organize target keywords by topic cluster and search intent, with CSV import/export.</p>
+        </div>
+        <div class="topbar-actions">
+          <span class="status-pill" id="serverStatus">Checking server...</span>
+        </div>
+      </header>
+
+      <div id="toastBanner" class="toast hidden" role="status" aria-live="polite"></div>
+
+      <main class="content">
+        <!-- MODULE 1: KEYWORD MANAGEMENT -->
+        <section class="panel active" id="panel-keywords" role="tabpanel">
+          <div class="metrics-grid" id="keywordMetrics"></div>
+
+          <div class="card">
+            <div class="card-header">
+              <h2>Add Keyword</h2>
+              <div class="inline-actions">
+                <button class="btn btn-secondary" id="loadSampleKeywordsBtn" type="button">Load Sample Data</button>
+                <label class="btn btn-secondary file-label" for="importCsvInput">Import CSV</label>
+                <input id="importCsvInput" type="file" accept=".csv,text/csv" hidden />
+                <button class="btn btn-secondary" id="exportKeywordsCsvBtn" type="button">Export CSV</button>
+                <button class="btn btn-danger-outline" id="clearKeywordsBtn" type="button">Clear All</button>
+              </div>
+            </div>
+            <form id="addKeywordForm" class="form-grid-4">
+              <div class="field">
+                <label for="kwInput">Keyword / Phrase</label>
+                <input id="kwInput" type="text" placeholder="e.g. technical seo checklist" required />
+              </div>
+              <div class="field">
+                <label for="kwTopic">Topic Group</label>
+                <input id="kwTopic" type="text" placeholder="e.g. Technical SEO" required />
+              </div>
+              <div class="field">
+                <label for="kwIntent">Search Intent</label>
+                <select id="kwIntent" required>
+                  <option value="Informational">Informational</option>
+                  <option value="Navigational">Navigational</option>
+                  <option value="Commercial">Commercial</option>
+                  <option value="Transactional">Transactional</option>
+                </select>
+              </div>
+              <div class="field field-submit">
+                <label>&nbsp;</label>
+                <button class="btn btn-primary" type="submit">Add Keyword</button>
+              </div>
+              <div class="field span-all">
+                <label for="kwNotes">Analyst Notes (optional)</label>
+                <input id="kwNotes" type="text" placeholder="Optional page idea, funnel stage, or priority note" />
+              </div>
+            </form>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h2>Keyword List</h2>
+              <div class="filter-bar">
+                <input id="kwSearch" type="search" placeholder="Search keywords or topics..." aria-label="Search keywords" />
+                <select id="kwFilterTopic" aria-label="Filter by topic">
+                  <option value="">All Topics</option>
+                </select>
+                <select id="kwFilterIntent" aria-label="Filter by search intent">
+                  <option value="">All Intents</option>
+                  <option value="Informational">Informational</option>
+                  <option value="Navigational">Navigational</option>
+                  <option value="Commercial">Commercial</option>
+                  <option value="Transactional">Transactional</option>
+                </select>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Keyword</th>
+                    <th>Topic Group</th>
+                    <th>Search Intent</th>
+                    <th>Notes</th>
+                    <th>Added</th>
+                    <th class="col-actions">Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="keywordTableBody"></tbody>
+              </table>
+            </div>
+            <p class="helper-text">
+              Note: CSV format uses columns <code>keyword,topic,intent,notes</code>. Live search volume and CPC require a third-party API (not fabricated here).
+            </p>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h2>Grouped by Topic</h2>
+            </div>
+            <div id="topicGroupsContainer" class="topic-grid"></div>
+          </div>
+        </section>
+
+        <!-- MODULE 2: KEYWORD DENSITY ANALYZER -->
+        <section class="panel" id="panel-density" role="tabpanel">
+          <div class="card">
+            <div class="card-header">
+              <h2>Analyze Content &amp; Keyword Density</h2>
+              <div class="inline-actions">
+                <button class="btn btn-secondary" id="loadSampleDensityBtn" type="button">Load Sample Text</button>
+                <button class="btn btn-secondary" id="useSavedKeywordsBtn" type="button">Use Saved Keywords</button>
+              </div>
+            </div>
+            <form id="densityForm" class="stack-form">
+              <div class="field">
+                <label for="densityTargets">Target Keywords (comma or newline separated, optional)</label>
+                <input id="densityTargets" type="text" placeholder="e.g. on-page seo, title tag, internal linking" />
+              </div>
+              <div class="field">
+                <label for="densityText">Website Content or Plain Text</label>
+                <textarea id="densityText" rows="9" placeholder="Paste article copy, landing page text, or product descriptions here..." required></textarea>
+              </div>
+              <div class="form-actions">
+                <button class="btn btn-primary" type="submit" id="runDensityBtn">Analyze Density</button>
+                <span class="helper-inline">Editorial check only — Google has no fixed "ideal" keyword density rule.</span>
+              </div>
+            </form>
+          </div>
+
+          <div id="densityError" class="alert alert-error hidden"></div>
+          <div id="densityResults" class="hidden"></div>
+        </section>
+
+        <!-- MODULE 3: ON-PAGE SEO ANALYZER -->
+        <section class="panel" id="panel-onpage" role="tabpanel">
+          <div class="card">
+            <div class="card-header">
+              <h2>Audit Webpage or Pasted HTML</h2>
+              <div class="inline-actions">
+                <button class="btn btn-secondary" id="loadSampleOnPageBtn" type="button">Load Sample HTML</button>
+              </div>
+            </div>
+            <form id="onPageForm" class="stack-form">
+              <div class="form-grid-2">
+                <div class="field">
+                  <label for="onPageUrl">Webpage URL (optional if pasting HTML)</label>
+                  <input id="onPageUrl" type="url" placeholder="https://example.com/page" />
+                </div>
+                <div class="field">
+                  <label for="onPageKeyword">Target Keyword (optional placement check)</label>
+                  <input id="onPageKeyword" type="text" placeholder="e.g. seo audit checklist" />
+                </div>
+              </div>
+              <div class="field">
+                <label for="onPageHtml">Or Paste Raw HTML (recommended if a site blocks automated requests or uses CORS/bot protection)</label>
+                <textarea id="onPageHtml" rows="9" placeholder="<!DOCTYPE html><html><head><title>...</title></head><body>...</body></html>"></textarea>
+              </div>
+              <div class="form-actions">
+                <button class="btn btn-primary" type="submit" id="runOnPageBtn">Run On-Page Audit</button>
+                <span class="helper-inline">Parsed safely with Cheerio — scripts are never executed.</span>
+              </div>
+            </form>
+          </div>
+
+          <div id="onPageError" class="alert alert-error hidden"></div>
+          <div id="onPageResults" class="hidden"></div>
+        </section>
+
+        <!-- MODULE 4: COMPETITOR ANALYSIS -->
+        <section class="panel" id="panel-competitors" role="tabpanel">
+          <div class="card">
+            <div class="card-header">
+              <h2>Side-by-Side Competitor Comparison</h2>
+              <div class="inline-actions">
+                <button class="btn btn-secondary" id="loadSampleCompBtn" type="button">Load Sample Comparison</button>
+                <button class="btn btn-secondary" id="addCompetitorSlotBtn" type="button">+ Add Page</button>
+              </div>
+            </div>
+            <form id="compareForm" class="stack-form">
+              <div class="field">
+                <label for="compKeywords">Target Keywords to Check Across Pages (comma separated)</label>
+                <input id="compKeywords" type="text" placeholder="e.g. seo audit checklist, core web vitals, internal linking" />
+              </div>
+              <div id="competitorSlots" class="slots-grid"></div>
+              <div class="form-actions">
+                <button class="btn btn-primary" type="submit" id="runCompareBtn">Compare Pages</button>
+                <span class="helper-inline">Page 1 is treated as your baseline page. Up to 5 pages per comparison.</span>
+              </div>
+            </form>
+          </div>
+
+          <div id="compareError" class="alert alert-error hidden"></div>
+          <div id="compareResults" class="hidden"></div>
+        </section>
+
+        <!-- MODULE 5: SEO REPORT -->
+        <section class="panel" id="panel-report" role="tabpanel">
+          <div class="card">
+            <div class="card-header">
+              <h2>Consolidated SEO Analysis Report</h2>
+              <div class="inline-actions">
+                <button class="btn btn-secondary" id="exportReportCsvBtn" type="button">Export Report CSV</button>
+                <button class="btn btn-primary" id="printReportBtn" type="button">Print / Save PDF</button>
+              </div>
+            </div>
+            <p class="helper-text">
+              This report compiles only actual outputs from modules you ran during this session, separating <strong>Verified Findings</strong> (measured directly from your inputs) from <strong>Recommendations</strong> (editorial and technical next steps).
+            </p>
+          </div>
+
+          <div id="reportContainer"></div>
+
+          <div class="card api-note-card">
+            <h3>Scope &amp; External API Requirements</h3>
+            <p>
+              This local tool intentionally does <strong>not</strong> scrape Google search results, bypass CAPTCHAs, or fabricate live rankings, search volume, backlinks, or domain authority.
+              To add live ranking or volume metrics in a production workflow, connect an official or licensed API using server-side environment variables:
+            </p>
+            <ul class="clean-list">
+              <li><strong>Google Search Console API</strong> — verified impressions, clicks, average position, and queries for properties you own.</li>
+              <li><strong>Licensed SERP / SEO APIs</strong> (e.g., DataForSEO, SerpAPI, Semrush, or Ahrefs API) — search volume, keyword difficulty, and tracked SERP rankings.</li>
+              <li><strong>Google PageSpeed Insights API</strong> — Core Web Vitals and performance metrics.</li>
+            </ul>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script type="module" src="/js/app.js"></script>
+</body>
+</html>

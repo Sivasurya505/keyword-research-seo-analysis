@@ -1,0 +1,27 @@
+{
+  "name": "keyword-research-seo-analysis",
+  "version": "1.0.0",
+  "description": "Keyword Research & SEO Competitor Analysis Tool — a clean, safe, local SEO Analyst portfolio web application.",
+  "type": "module",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "keywords": [
+    "seo",
+    "keyword-research",
+    "keyword-density",
+    "on-page-seo",
+    "competitor-analysis",
+    "portfolio"
+  ],
+  "license": "MIT",
+  "dependencies": {
+    "cheerio": "^1.0.0"
+  }
+}
